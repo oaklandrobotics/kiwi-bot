@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="kiwibot">
+
+  <!-- This is the main URDF file that calls on all of our URDF components -->
+  <!-- Global Color Definitions -->
+  <material name="blue">
+    <color rgba="0.0 0.4 0.8 1.0" />
+  </material>
+  <material name="red">
+    <color rgba="1.0 0.0 0.0 0.0" />
+  </material>
+
+  <material name="black">
+    <color rgba="0.0 0.0 0.0 1.0" />
+  </material>
+
+  <!-- Include statements to inject all of our URDF components -->
+  <xacro:include filename="$(find kiwibot_description)/urdf/mech/inertials.urdf.xacro" />
+  <xacro:include filename="$(find kiwibot_description)/urdf/mech/kiwibot_base.urdf.xacro" />
+  <xacro:include filename="$(find kiwibot_description)/urdf/control/ros2_control.urdf.xacro" />
+  <xacro:include filename="$(find kiwibot_description)/urdf/control/gazebo_plugin.urdf.xacro" />
+
+</robot>
