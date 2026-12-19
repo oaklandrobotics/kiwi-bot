@@ -18,15 +18,17 @@ omni_wheel_drive_controller:
   ros__parameters:
     # joint names must match their ros2_control.urdf name declaration to be recognized
     wheel_names:
+      # The order of this matters, first value is needs to be aligned with + x-axis and leads .
+      # Wheel 1 is the "front" wheel
       - omni_wheel_joint_1
-      - omni_wheel_joint_2  
+      - omni_wheel_joint_2
       - omni_wheel_joint_3
 
-    # distance from the center of the robot to each wheel
-    robot_radius: 0.381   # Matches sizes in kiwibot_base.urdf.xacro
-    # wheel radius, matches omni_wheel.urdf.xacro radius
-    wheel_radius: 0.1016  
-    # orientation of the wheel from the circumference.
+    # Distance from the robot center to each wheel in kiwibot_base.urdf.xacro
+    robot_radius: 0.255
+    # Wheel radius, matching wheel_radius in omni_wheel.urdf.xacro
+    wheel_radius: 0.102
+    # Wheel offset for the controller's first wheel.
     wheel_offset: 0.0
 
     odom_frame_id: odom

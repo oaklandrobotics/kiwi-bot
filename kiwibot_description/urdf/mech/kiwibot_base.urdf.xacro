@@ -52,11 +52,11 @@
     <!-- Place the three omni wheels evenly around base_link at 120 deg intervals. -->
     <!-- Polar to cartesian coordinates to find where to place them: x = r * cos(theta), y = r * sin(theta). -->
     <!-- Yaw is rotation around the Z axis (vertical in Rviz), in radians. -->
-    <xacro:omni_wheel suffix="1" parent="base_link" x="-${wheel_dist / 2}"
-        y="${wheel_dist * 0.866025}" yaw="3.665191" ground_offset="${ground_offset}" />
+    <xacro:omni_wheel suffix="1" parent="base_link" x="${wheel_dist}"
+        y="0.0" yaw="4.712389" ground_offset="${ground_offset}" />
 
-    <xacro:omni_wheel suffix="2" parent="base_link" x="${wheel_dist}"
-        y="0.0" yaw="1.5708" ground_offset="${ground_offset}" />
+    <xacro:omni_wheel suffix="2" parent="base_link" x="-${wheel_dist / 2}"
+        y="${wheel_dist * 0.866025}" yaw="0.523599" ground_offset="${ground_offset}" />
 
     <xacro:omni_wheel suffix="3" parent="base_link" x="-${wheel_dist / 2}"
         y="-${wheel_dist * 0.866025}" yaw="2.618" ground_offset="${ground_offset}" />
