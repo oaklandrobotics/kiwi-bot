@@ -1,52 +1,73 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+    <xacro:include filename="omni_wheel_ring.urdf.xacro" />
+    <xacro:property name="omni_wheel_roller_count" value="12" />
+    <xacro:property name="omni_wheel_roller_radius" value="0.0085" />
+
     <!-- Reusable wheel link and joint. -->
     <!-- This macro can be reused by putting using the line below in the base of the robot -->
-      <!-- <xacro:omni_wheel suffix="wheel_1" parent="base_link" x="value" y="value" yaw="value" /> -->
+    <!-- <xacro:omni_wheel suffix="wheel_1" parent="base_link" x="value" y="value" yaw="value"
+    ground_offset="value" /> -->
 
     <xacro:macro name="omni_wheel" params="suffix parent x y yaw ground_offset">
         <xacro:property name="wheel_mass" value="0.5" />
+        <!-- Overall radius includes the roller ring. The cylinder below is smaller because it not
+        including rollers. -->
         <xacro:property name="wheel_radius" value="0.102" />
 
         <!-- This is really wheel width but URDF refers to it as 'length' -->
         <xacro:property name="wheel_length" value="0.05588" />
-        <xacro:property name="wheel_center_z" value="${wheel_radius - ground_offset}" />
+        <!-- Raise the wheel joint so the roller ring touches the ground instead of the wheel core. -->
+        <xacro:property name="wheel_center_z"
+            value="${wheel_radius - ground_offset}" />
         <xacro:property name="mesh_scale" value="1 1 1" />
 
 
         <joint name="omni_wheel_joint_${suffix}" type="continuous">
             <parent link="${parent}" />
             <child link="omni_wheel_link_${suffix}" />
-            <!-- Defining center of the wheel's joint -->
+            <!-- Position and rotate the wheel from the robot base. -->
             <origin xyz="${x} ${y} ${wheel_center_z}" rpy="0 0 ${yaw}" />
-            <!-- The wheel spins around this axis. -->
+            <!-- The wheel spins around the Y axis of this joint. -->
             <axis xyz="0 1 0" />
         </joint>
 
         <link name="omni_wheel_link_${suffix}">
+            <!-- The visual cylinder represents only the wheel core. URDF cylinders point along Z by
+            default,
+                 so rpy="1.5708 0 0" rotates the cylinder to match the wheel's Y axis. -->
             <visual>
                 <origin xyz="0 0 0" rpy="1.5708 0 0" />
                 <geometry>
-                    <cylinder radius="${wheel_radius}" length="${wheel_length}" />
+                    <cylinder radius="${wheel_radius - omni_wheel_roller_radius}"
+                        length="${wheel_length}" />
                 </geometry>
                 <material name="black" />
             </visual>
 
+            <!-- This is the simpler shape used to detect collisions. It does not include the
+            individual rollers. -->
             <collision>
                 <origin xyz="0 0 0" rpy="1.5708 0 0" />
                 <geometry>
-                    <cylinder radius="${wheel_radius}" length="${wheel_length}" />
+                    <cylinder radius="${wheel_radius - omni_wheel_roller_radius}"
+                        length="${wheel_length}" />
                 </geometry>
             </collision>
 
-            <!-- Inertia for wheels -->
             <xacro:inertial_cylinder mass="${wheel_mass}" length="${wheel_length}"
-                radius="${wheel_radius}">
+                radius="${wheel_radius - omni_wheel_roller_radius}">
                 <origin xyz="0 0 0" rpy="1.5708 0 0" />
             </xacro:inertial_cylinder>
-
         </link>
+
+        <!-- Create the roller ring around this wheel link. The suffix keeps every wheel and
+        roller name separate. -->
+        <xacro:omni_wheel_ring suffix="${suffix}" parent="omni_wheel_link_${suffix}"
+            wheel_radius="${wheel_radius}" wheel_width="${wheel_length}"
+            roller_radius="${omni_wheel_roller_radius}" count="${omni_wheel_roller_count}" index="0" />
+
     </xacro:macro>
 
 </robot>

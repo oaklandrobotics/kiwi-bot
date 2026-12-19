@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:macro name="wheel_joint_state" params="count index:=0">
+        <xacro:if value="${index &lt; count}">
+            <xacro:property name="wheel_num" value="${index + 1}" />
+
+            <joint name="omni_wheel_joint_${wheel_num}">
+                <command_interface name="velocity">
+                    <param name="min">-10</param>
+                    <param name="max">10</param>
+                </command_interface>
+                <state_interface name="position" />
+                <state_interface name="velocity" />
+            </joint>
+
+            <xacro:wheel_joint_state count="${count}" index="${index + 1}" />
+        </xacro:if>
+    </xacro:macro>
+
+    <xacro:macro name="roller_joint_state" params="wheel count index:=0">
+        <xacro:if value="${index &lt; count}">
+            <joint name="omni_wheel_roller_joint_${wheel}_${index}">
+                <state_interface name="position" />
+                <state_interface name="velocity" />
+            </joint>
+            <xacro:roller_joint_state wheel="${wheel}" count="${count}" index="${index + 1}" />
+        </xacro:if>
+    </xacro:macro>
+
+</robot>

@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Generate a ring of rollers around one omni wheel. This macro calls itself once for each roller (base xacro doesnt have for loops). -->
+    <xacro:macro name="omni_wheel_ring"
+        params="suffix parent wheel_radius wheel_width roller_radius count index">
+        <xacro:property name="roller_length" value="0.018" />
+        <xacro:property name="roller_mass" value="0.005" />
+        <!-- ring_radius puts the center of each roller below the outer edge of the wheel core. -->
+        <xacro:property name="ring_radius" value="${wheel_radius - roller_radius}" />
+        <!-- Alternate rollers on opposite sides of the wheel. -->
+        <xacro:property name="roller_side_offset" value="${wheel_width / 2 - roller_radius}" />
+        <xacro:property name="roller_y" value="${(-1)**index * roller_side_offset}" />
+
+        <xacro:if value="${index &lt; count}">
+            <!-- Space the rollers evenly around the wheel using polar coordinates. -->
+            <xacro:property name="roller_angle" value="${(2* pi * index)/count}" />
+
+            <joint name="omni_wheel_roller_joint_${suffix}_${index}" type="continuous">
+                <parent link="${parent}" />
+                <child link="omni_wheel_roller_link_${suffix}_${index}" />
+                <!-- Convert the roller angle into x-z position and rotate the roller into place. -->
+                <origin
+                    xyz="${ring_radius * cos(roller_angle)} ${roller_y} ${ring_radius * sin(roller_angle)}"
+                    rpy="0.0 ${-roller_angle} 0.0" />
+                <!-- The roller spins around its own Z axis. -->
+                <axis xyz="0 0 1" />
+                <limit effort="0.1" velocity="100.0" />
+                <dynamics damping="0.0" friction="0.0" />
+            </joint>
+
+            <link name="omni_wheel_roller_link_${suffix}_${index}">
+                <visual>
+                    <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+                    <geometry>
+                        <cylinder radius="${roller_radius}" length="${roller_length}" />
+                    </geometry>
+                    <material name="red" />
+                </visual>
+                
+                <collision>
+                    <geometry>
+                        <cylinder radius="${roller_radius}" length="${roller_length}" />
+                    </geometry>
+                </collision>
+                <!-- Approximate each roller as a cylinder for its mass and inertia. -->
+                <xacro:inertial_cylinder mass="${roller_mass}" length="${roller_length}"
+                    radius="${roller_radius}">
+                    <origin xyz="0 0 0" rpy="0 0 0" />
+                </xacro:inertial_cylinder>
+            </link>
+
+            <!-- Recursion to create the next roller by increasing the index. -->
+            <xacro:omni_wheel_ring suffix="${suffix}" parent="${parent}"
+                wheel_radius="${wheel_radius}" wheel_width="${wheel_width}"
+                roller_radius="${roller_radius}" count="${count}" index="${index + 1}" />
+        </xacro:if>
+
+
+    </xacro:macro>
+
+</robot>
