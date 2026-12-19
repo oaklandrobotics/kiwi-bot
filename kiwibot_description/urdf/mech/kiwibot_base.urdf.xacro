@@ -3,11 +3,15 @@
 
     <xacro:include filename="omni_wheel.urdf.xacro" />
 
-    <!-- Rough Robot size estimates, eventually replaced with CAD dimensions later. -->
+    <!-- Unit of Measurements: Distance - Meters, Mass - kg -->
     <xacro:property name="base_mass" value="8.0" />
-    <xacro:property name="base_radius" value="0.381" />
-    <xacro:property name="base_height" value="0.1524" />
-    <xacro:property name="ground_offset" value="0.15" />
+    <xacro:property name="base_radius" value="0.217" />
+    <xacro:property name="base_height" value="0.153" />
+    <xacro:property name="ground_offset" value="0.048634" />
+    <xacro:property name="mesh_scale" value="1 1 1" />
+
+    <!-- Wheel distance from origin -->
+    <xacro:property name="wheel_dist" value="0.255" />
 
     <!-- Ground reference frame used by navigation and other ROS tools. -->
     <link name="base_footprint" />
@@ -20,19 +24,22 @@
     </joint>
 
     <link name="base_link">
-        <!-- Visual Cylinder of bot -->
+        <!-- Visual mesh of chassis -->
         <visual>
             <origin xyz="0 0 0" rpy="0 0 0" />
             <geometry>
-                <cylinder radius="${base_radius}" length="${base_height}" />
+                <mesh filename="file://$(find kiwibot_description)/urdf/meshes/base.stl"
+                    scale="${mesh_scale}" />
             </geometry>
             <material name="blue" />
         </visual>
 
+        <!-- Collision area matches mesh -->
         <collision>
             <origin xyz="0 0 0" rpy="0 0 0" />
             <geometry>
-                <cylinder radius="${base_radius}" length="${base_height}" />
+                <mesh filename="file://$(find kiwibot_description)/urdf/meshes/base.stl"
+                    scale="${mesh_scale}" />
             </geometry>
         </collision>
 
@@ -42,14 +49,16 @@
         </xacro:inertial_cylinder>
     </link>
 
-    <!-- Three wheels spaced around the chassis -->
-    <xacro:omni_wheel suffix="1" parent="base_link" x="${base_radius / 2}"
-        y="${base_radius * 0.866025}" yaw="2.618" />
+    <!-- Place the three omni wheels evenly around base_link at 120 deg intervals. -->
+    <!-- Polar to cartesian coordinates to find where to place them: x = r * cos(theta), y = r * sin(theta). -->
+    <!-- Yaw is rotation around the Z axis (vertical in Rviz), in radians. -->
+    <xacro:omni_wheel suffix="1" parent="base_link" x="-${wheel_dist / 2}"
+        y="${wheel_dist * 0.866025}" yaw="3.665191" ground_offset="${ground_offset}" />
 
-    <xacro:omni_wheel suffix="2" parent="base_link" x="${base_radius / 2}"
-        y="${-base_radius * 0.866025}" yaw="0.524" />
+    <xacro:omni_wheel suffix="2" parent="base_link" x="${wheel_dist}"
+        y="0.0" yaw="1.5708" ground_offset="${ground_offset}" />
 
-    <xacro:omni_wheel suffix="3" parent="base_link" x="-${base_radius}"
-        y="0.0" yaw="1.5708" />
+    <xacro:omni_wheel suffix="3" parent="base_link" x="-${wheel_dist / 2}"
+        y="-${wheel_dist * 0.866025}" yaw="2.618" ground_offset="${ground_offset}" />
 
 </robot>

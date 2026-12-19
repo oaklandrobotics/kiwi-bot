@@ -1,28 +1,31 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-    <!-- TODO PARAMTERIZE MORE OF THE MEASUREMENTS -->
 
-    <!-- Reusable wheel link and joint. Dimensions are placeholders until CAD is ready. -->
+    <!-- Reusable wheel link and joint. -->
     <!-- This macro can be reused by putting using the line below in the base of the robot -->
-    <!-- <xacro:omni_wheel suffix="wheel_1" parent="base_link" x="${base_radius}" y="0.0" yaw="1.5708" /> -->
-     
-    <xacro:macro name="omni_wheel" params="suffix parent x y yaw">
+      <!-- <xacro:omni_wheel suffix="wheel_1" parent="base_link" x="value" y="value" yaw="value" /> -->
+
+    <xacro:macro name="omni_wheel" params="suffix parent x y yaw ground_offset">
         <xacro:property name="wheel_mass" value="0.5" />
-        <xacro:property name="wheel_radius" value="0.1016" />
-        <xacro:property name="wheel_length" value="0.0508" />
+        <xacro:property name="wheel_radius" value="0.102" />
+
+        <!-- This is really wheel width but URDF refers to it as 'length' -->
+        <xacro:property name="wheel_length" value="0.05588" />
+        <xacro:property name="wheel_center_z" value="${wheel_radius - ground_offset}" />
+        <xacro:property name="mesh_scale" value="1 1 1" />
+
 
         <joint name="omni_wheel_joint_${suffix}" type="continuous">
             <parent link="${parent}" />
             <child link="omni_wheel_link_${suffix}" />
             <!-- Defining center of the wheel's joint -->
-            <origin xyz="${x} ${y} -.05" rpy="0 0 ${yaw}" />
+            <origin xyz="${x} ${y} ${wheel_center_z}" rpy="0 0 ${yaw}" />
             <!-- The wheel spins around this axis. -->
             <axis xyz="0 1 0" />
         </joint>
 
         <link name="omni_wheel_link_${suffix}">
             <visual>
-                <!-- URDF cylinders use local Z as their length axis rotate it to align the axle with Y. -->
                 <origin xyz="0 0 0" rpy="1.5708 0 0" />
                 <geometry>
                     <cylinder radius="${wheel_radius}" length="${wheel_length}" />
@@ -37,13 +40,13 @@
                 </geometry>
             </collision>
 
-            <!-- Cylinder estimate, replace with measured values when the wheel is finalized. -->
-            <xacro:inertial_cylinder mass="${wheel_mass}" length="${wheel_length}" radius="${wheel_radius}">
+            <!-- Inertia for wheels -->
+            <xacro:inertial_cylinder mass="${wheel_mass}" length="${wheel_length}"
+                radius="${wheel_radius}">
                 <origin xyz="0 0 0" rpy="1.5708 0 0" />
             </xacro:inertial_cylinder>
 
         </link>
-
     </xacro:macro>
 
 </robot>
